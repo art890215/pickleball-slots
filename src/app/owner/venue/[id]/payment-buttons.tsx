@@ -9,21 +9,21 @@ export function PaymentButtons({ venueId, bookingId, code, reported }: { venueId
   const [noState, noAction, noPending] = useActionState(rejectPayment, undefined);
   const [blocked, setBlocked] = useState(false);
   return (
-    <div className="mt-2 space-y-2 rounded-lg bg-white/70 p-2">
-      <p className="text-xs text-navy-950/70">
+    <div className="mt-3 space-y-2.5 rounded-md border border-line bg-white p-3">
+      <p className="text-[13px] text-ink/80">
         {reported ? "The player says they've paid." : "Waiting for the player to pay."} Check your FPS / PayMe for reference{" "}
         <b className="font-mono">{code}</b>.
       </p>
       <form action={okAction} id={`ok-${bookingId}`} className="space-y-2">
         <input type="hidden" name="venue_id" value={venueId} />
         <input type="hidden" name="booking_id" value={bookingId} />
-        <label className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs font-medium text-amber-950">
+        <label className="flex cursor-pointer items-start gap-2.5 rounded-md border border-warn-line bg-warn-soft p-2.5 text-[13px] font-semibold text-warn">
           <input
             type="checkbox"
             name="court_blocked"
             checked={blocked}
             onChange={(e) => setBlocked(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-navy-900"
+            className="mt-0.5 h-5 w-5 shrink-0 accent-ink"
           />
           I&apos;ve blocked this court and time in my own booking system
         </label>
@@ -32,7 +32,7 @@ export function PaymentButtons({ venueId, bookingId, code, reported }: { venueId
         <button
           form={`ok-${bookingId}`}
           disabled={okPending || noPending || !blocked}
-          className="w-full rounded-lg bg-navy-900 px-2 py-2 text-sm font-medium text-white disabled:opacity-40"
+          className="min-h-11 w-full rounded-md bg-lime px-2 text-sm font-semibold text-ink hover:bg-lime-hover disabled:bg-surface disabled:text-muted"
         >
           {okPending ? "…" : "Payment received"}
         </button>
@@ -44,7 +44,7 @@ export function PaymentButtons({ venueId, bookingId, code, reported }: { venueId
         >
           <input type="hidden" name="venue_id" value={venueId} />
           <input type="hidden" name="booking_id" value={bookingId} />
-          <button disabled={okPending || noPending} className="w-full rounded-lg border border-navy-900/15 bg-white px-2 py-2 text-sm font-medium text-red-700 disabled:opacity-50">
+          <button disabled={okPending || noPending} className="min-h-11 w-full rounded-md border border-field bg-white px-2 text-sm font-semibold text-danger hover:border-danger disabled:opacity-50">
             {noPending ? "…" : "Not received"}
           </button>
         </form>
@@ -73,7 +73,7 @@ export function CourtUnavailableButton({ venueId, bookingId, paid }: { venueId: 
       <ErrorBox message={state?.error} />
       <NoticeBox message={state?.ok} />
       <div className="flex justify-end">
-        <button disabled={pending} className="text-xs font-medium text-red-700 underline disabled:opacity-50">
+        <button disabled={pending} className="min-h-8 text-xs font-semibold text-danger underline underline-offset-2 disabled:opacity-50">
           {pending ? "Cancelling…" : "Court not available?"}
         </button>
       </div>

@@ -11,7 +11,7 @@ export function CancelSlotButton({ booked }: { booked: boolean }) {
       onClick={(e) => {
         if (!window.confirm("Remove this slot? Players will no longer see it.")) e.preventDefault();
       }}
-      className="rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-medium text-red-700 disabled:opacity-50"
+      className="min-h-9 rounded-md border border-field bg-white px-3 text-[13px] font-semibold text-danger hover:border-danger disabled:opacity-50"
     >
       {pending ? "Removing…" : "Sold elsewhere / remove"}
     </button>

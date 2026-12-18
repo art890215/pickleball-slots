@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { VenueBadge } from "@/components/venue-badge";
+import { BackLink, PageHeading } from "@/components/ui";
 import { DetailsForm } from "./details-form";
 import { CourtsSetup } from "./courts-setup";
 import { PriceListEditor } from "./price-list-editor";
@@ -13,19 +13,19 @@ export const metadata: Metadata = { title: "Set up your venue | Pickleball Slots
 
 function Step({ n, title, done, children, open }: { n: number; title: string; done: boolean; children: React.ReactNode; open: boolean }) {
   return (
-    <details open={open} className="group rounded-2xl border border-navy-900/10 bg-white">
-      <summary className="flex cursor-pointer list-none items-center gap-3 p-4">
+    <details open={open} className="group rounded-[10px] border border-ink/8 bg-white">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 py-4">
         <span
           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-            done ? "bg-emerald-700 text-white" : "border-2 border-navy-900/20 text-navy-950/60"
+            done ? "border border-ink bg-lime text-ink" : "border-2 border-field text-muted"
           }`}
         >
           {done ? "✓" : n}
         </span>
         <span className="flex-1 font-semibold">{title}</span>
-        <span className="text-navy-950/40 transition group-open:rotate-180">⌄</span>
+        <span className="text-muted transition group-open:rotate-180">⌄</span>
       </summary>
-      <div className="border-t border-navy-900/10 p-4">{children}</div>
+      <div className="border-t border-line p-5">{children}</div>
     </details>
   );
 }
@@ -65,16 +65,13 @@ export default async function SetupPage({
   const firstOpen = !detailsDone ? 1 : !pricesDone ? 3 : !paymentDone ? 4 : 0;
 
   return (
-    <main className="space-y-4">
-      <div className="flex items-center gap-3">
-        <VenueBadge name={venue.name} size={44} />
-        <div className="min-w-0">
-          <Link href="/owner" className="text-xs text-navy-700">← My venue</Link>
-          <h1 className="truncate font-sans text-lg font-semibold normal-case leading-tight">Set up {venue.name}</h1>
-        </div>
+    <main className="mx-auto w-full max-w-[760px] px-4 pt-6 pb-16 sm:px-8 sm:pt-10 sm:pb-24 space-y-4">
+      <div>
+        <BackLink href="/owner">My venue</BackLink>
+        <PageHeading eyebrow="Venue setup" title={venue.name} />
       </div>
 
-      <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950">
+      <div className="rounded-md border border-l-[3px] border-line border-l-ink bg-lime-soft p-3 text-sm text-ink">
         {claimed && <strong className="mb-1 block">🎉 {venue.name} is now yours. Welcome!</strong>}
         {allDone
           ? "All set! You can change these any time."
@@ -88,7 +85,7 @@ export default async function SetupPage({
         <CourtsSetup venueId={id} courts={courts ?? []} />
       </Step>
       <Step n={3} title="Your original prices" done={pricesDone} open={firstOpen === 3}>
-        <p className="mb-3 text-sm text-navy-950/60">
+        <p className="mb-3 text-sm text-muted">
           Enter your normal court prices for each day and time. When you post a slot, its original price is filled in
           from this list, and the discount is taken off.
         </p>
@@ -101,8 +98,8 @@ export default async function SetupPage({
 
       <Link
         href={`/owner/venue/${id}`}
-        className={`block rounded-lg px-4 py-3 text-center font-medium ${
-          allDone ? "bg-navy-900 text-white" : "border border-navy-900/15 bg-white text-navy-950/70"
+        className={`flex min-h-12 items-center justify-center rounded-md px-4 text-[15px] font-semibold ${
+          allDone ? "bg-lime text-ink hover:bg-lime-hover" : "border border-field bg-white text-muted"
         }`}
       >
         {allDone ? "Post slots →" : "Skip for now → Manage slots"}

@@ -1,14 +1,36 @@
 @import "tailwindcss";
 
 /*
- * Brand tokens, taken from the HKPPT logo.
- *   navy-900 = logo navy   (#001f3d)  -> text, buttons, header, nav
- *   ball-400 = logo lime   (#b6ff05)  -> highlights, discounts, active states
- *   line     = logo grey   (#cdced0)  -> court lines, dividers
- * Success states (confirmed, paid) keep Tailwind's emerald/green on purpose.
- * To re-skin the whole app, change the values here.
+ * Design tokens, copied from the HKPPT site's theme (shared/theme/palette.ts)
+ * so both HKPPT sites look like one family.
+ *
+ *   ink        #001327  text, dark surfaces, footer
+ *   lime       #B6FF00  primary buttons, highlights
+ *   lime-soft  #F5FFDB  selected states, success notes
+ *   muted      #5C6875  secondary text
+ *   line       #DCE3EC  borders and dividers
+ *   page       #F4F7FB  page background; content sits on white cards
+ *
+ * The navy-* and ball-* scales are kept for older screens (admin, setup forms).
  */
 @theme static {
+  --color-ink: #001327;
+  --color-ink-2: #142638;
+  --color-ink-alt: #001f3d;
+  --color-lime: #b6ff00;
+  --color-lime-hover: #a9ed00;
+  --color-lime-soft: #f5ffdb;
+  --color-muted: #5c6875;
+  --color-line: #dce3ec;
+  --color-field: #bcc3c9;
+  --color-tint: #ebecee;
+  --color-surface: #f5f6f6;
+  --color-page: #f4f7fb;
+  --color-danger: #b42318;
+  --color-warn: #7a4100;
+  --color-warn-line: #ffb020;
+  --color-warn-soft: #fff4e5;
+
   --color-navy-50: #f1f5fa;
   --color-navy-100: #e1eaf4;
   --color-navy-200: #c3d3e6;
@@ -19,68 +41,87 @@
   --color-navy-700: #0f2f52;
   --color-navy-800: #082546;
   --color-navy-900: #001f3d;
-  --color-navy-950: #00132a;
+  --color-navy-950: #001327;
 
-  --color-ball-50: #f7ffdb;
+  --color-ball-50: #f5ffdb;
   --color-ball-100: #edffa8;
   --color-ball-200: #dfff6b;
   --color-ball-300: #cfff33;
-  --color-ball-400: #b6ff05;
+  --color-ball-400: #b6ff00;
   --color-ball-500: #9be000;
   --color-ball-600: #74aa00;
   --color-ball-700: #547c00;
 
-  --color-line: #cdced0;
-  --color-court: #f2f5f9;
+  --color-court: #f4f7fb;
 }
 
-/* System fonts, like the HKPPT site: crisp Chinese (PingFang / Noto) next to English. */
+/* Same system font stack as the HKPPT site: crisp Chinese (PingFang / JhengHei) next to English. */
 @theme inline {
-  --font-sans: system-ui, -apple-system, "Segoe UI", "PingFang HK", "PingFang TC", "Noto Sans HK", "Noto Sans TC", "Microsoft JhengHei", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", "Noto Sans HK", Roboto, Arial, sans-serif;
   --font-display: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    scrollbar-width: thin;
+    scrollbar-color: #a3aeb7 transparent;
   }
 
   body {
-    background: var(--color-court);
-    color: var(--color-navy-950);
+    min-height: 100vh;
+    background: var(--color-page);
+    color: var(--color-ink);
   }
 
-  /* Headlines use the sporty display face, like the HKPPT wordmark. */
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+
   h1 {
-    font-family: var(--font-display);
-    font-style:;
-    text-transform:;
-    letter-spacing: -0.005em;
-    color: var(--color-navy-900);
+    letter-spacing: -0.03em;
+  }
+
+  /* 16px inputs stop iOS Safari zooming in on focus. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
   }
 
   ::selection {
-    background: var(--color-ball-400);
-    color: var(--color-navy-900);
+    background: var(--color-lime);
+    color: var(--color-ink);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-navy-900);
-    outline-offset: 2px;
+    outline: 3px solid color-mix(in oklab, var(--color-ink) 35%, transparent);
+    outline-offset: 3px;
   }
 
   .on-dark :focus-visible {
-    outline-color: var(--color-ball-400);
+    outline-color: var(--color-lime);
   }
 }
 
-/* Section label like "📋 資訊 INFORMATION" on the HKPPT site. */
+/* Small grey section label, e.g. "TODAY", "HOW IT WORKS" (HKPPT "overline"). */
 @utility section-label {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8125rem;
+  font-size: 11px;
   font-weight: 700;
-  color: color-mix(in oklab, var(--color-navy-900) 70%, transparent);
+  line-height: 1.5;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* Hide the scrollbar on horizontal chip rows. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

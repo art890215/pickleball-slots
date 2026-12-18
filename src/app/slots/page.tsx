@@ -1,64 +1,18 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
-import { VenueBadge } from "@/components/venue-badge";
-import { addDays, dayParts, formatDay, hkDate, hkTime, hoursBetween, isDateString, todayHK } from "@/lib/hk-time";
+import { Container, EmptyState, ErrorBox, PageHeading } from "@/components/ui";
+import { SlotCard } from "@/components/slot-card";
+import { SlotFilters } from "@/components/slot-filters";
+import { addDays, dayParts, hkDate, todayHK } from "@/lib/hk-time";
+import { DAYS_SHOWN, REGIONS, TIMES, dayLabel, filtersHref, parseFilters, searchSlots, type SearchParams, type Slot } from "@/lib/slot-search";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Discounted pickleball slots | Pickleball Slots HK" };
+export const metadata: Metadata = { title: "Find a discounted court | Pickleball Slots HK" };
 
-const REGIONS = ["Hong Kong Island", "Kowloon", "New Territories"] as const;
-const TIMES = [
-  { key: "morning", label: "Morning", from: "06:00", to: "12:00" },
-  { key: "afternoon", label: "Afternoon", from: "12:00", to: "18:00" },
-  { key: "evening", label: "Evening", from: "18:00", to: "23:59" },
-  { key: "late", label: "Late night", from: "00:00", to: "06:00" },
-] as const;
-const DAYS_SHOWN = 14;
-
-type Slot = {
-  slot_id: string;
-  starts_at: string;
-  ends_at: string;
-  normal_price: number;
-  discounted_price: number;
-  discount_rate: number | null;
-  discount_pct: number;
-  court_name: string;
-  venue_name: string;
-  district: string;
-  region: string;
-};
-
-type Params = { date?: string; region?: string; time?: string };
-
-export default async function SlotsPage({ searchParams }: { searchParams: Promise<Params> }) {
-  const sp = await searchParams;
+export default async function SlotsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const f = parseFilters(await searchParams);
+  const { slots, venues, error } = await searchSlots(f);
   const today = todayHK();
-  const lastDay = addDays(today, DAYS_SHOWN - 1);
-  const date = isDateString(sp.date) && sp.date >= today && sp.date <= lastDay ? sp.date : null;
-  const region = REGIONS.find((r) => r === sp.region) ?? null;
-  const time = TIMES.find((t) => t.key === sp.time) ?? null;
-
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("search_available_slots", {
-    p_region: region,
-    p_from_date: date ?? today,
-    p_to_date: date ?? lastDay,
-    p_from_time: time?.from ?? null,
-    p_to_time: time?.to ?? null,
-  });
-  const slots = (data ?? []) as Slot[];
-
-  const href = (patch: Partial<Params>) => {
-    const q = new URLSearchParams();
-    const merged = { date: date ?? undefined, region: region ?? undefined, time: time?.key, ...patch };
-    for (const [k, v] of Object.entries(merged)) if (v) q.set(k, v);
-    const s = q.toString();
-    return s ? `/slots?${s}` : "/slots";
-  };
-  const chip = (active: boolean) =>
-    `shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${active ? "border-navy-900 bg-navy-900 text-white" : "border-navy-900/15 bg-white text-navy-900"}`;
 
   const byDay = new Map<string, Slot[]>();
   for (const s of slots) {
@@ -66,92 +20,112 @@ export default async function SlotsPage({ searchParams }: { searchParams: Promis
     byDay.set(d, [...(byDay.get(d) ?? []), s]);
   }
 
+  const active = [
+    f.region && { label: f.region, href: filtersHref(f, { region: null }) },
+    f.time && { label: `${f.time.label} (${f.time.hint})`, href: filtersHref(f, { time: null }) },
+    f.venue && { label: f.venue, href: filtersHref(f, { venue: null }) },
+  ].filter(Boolean) as { label: string; href: string }[];
+
+  const dayChip = (selected: boolean) =>
+    `flex w-[58px] shrink-0 flex-col items-center justify-center rounded-md border py-2 transition-colors ${
+      selected ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink"
+    }`;
+
   return (
-    <main className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold leading-tight">折扣時段<span className="mt-0.5 block text-[13px] font-normal text-navy-900/55">Discounted slots</span></h1>
-        <p className="mt-1 text-sm text-navy-950/65">
-          <span className="rounded bg-ball-400 px-1.5 py-0.5 font-display text-xs font-bold text-navy-900">{slots.length}</span>{" "}
-          slot{slots.length === 1 ? "" : "s"} at 20–40% off · pay by FPS or PayMe
-        </p>
-      </div>
+    <main className="pt-6 pb-16 sm:pt-10 sm:pb-24">
+      <Container>
+        <PageHeading
+          eyebrow="Discounted court slots · next 14 days"
+          title="Find a court"
+          description="Spare court time at private venues across Hong Kong, 20–40% off. Book here, then pay the venue by FPS or PayMe."
+        />
 
-      {/* Day */}
-      <nav aria-label="Day" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        <Link href={href({ date: undefined })} scroll={false} className={`flex w-14 shrink-0 flex-col items-center justify-center rounded-xl border py-2 font-display text-sm font-bold ${!date ? "border-navy-900 bg-navy-900 text-ball-400" : "border-navy-900/10 bg-white text-navy-900"}`}>
-          全部
-        </Link>
-        {Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(today, i)).map((d) => {
-          const p = dayParts(d);
-          const active = d === date;
-          return (
-            <Link key={d} href={href({ date: d })} scroll={false} className={`flex w-14 shrink-0 flex-col items-center rounded-xl border py-2 ${active ? "border-navy-900 bg-navy-900 text-white" : "border-navy-900/10 bg-white text-navy-900"}`}>
-              <span className={`text-[10.5px] font-semibold ${active ? "text-white/75" : "text-navy-950/50"}`}>{d === today ? "Today" : p.weekday}</span>
-              <span className={`font-display text-xl font-bold leading-tight ${active ? "text-ball-400" : ""}`}>{p.day}</span>
+        <div className="space-y-4 border-b border-line pb-5">
+          <nav aria-label="Day" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:-mx-8 sm:px-8">
+            <Link href={filtersHref(f, { date: null })} scroll={false} aria-current={!f.date ? "date" : undefined} className={dayChip(!f.date)}>
+              <span className={`text-[11px] font-medium ${!f.date ? "text-white/70" : "text-muted"}`}>Any</span>
+              <span className={`text-[15px] leading-tight font-bold ${!f.date ? "text-lime" : ""}`}>day</span>
             </Link>
-          );
-        })}
-      </nav>
+            {Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(today, i)).map((d) => {
+              const p = dayParts(d);
+              const selected = d === f.date;
+              return (
+                <Link key={d} href={filtersHref(f, { date: d })} scroll={false} aria-current={selected ? "date" : undefined} className={dayChip(selected)}>
+                  <span className={`text-[11px] font-medium ${selected ? "text-white/70" : "text-muted"}`}>{d === today ? "Today" : p.weekday}</span>
+                  <span className={`text-xl leading-tight font-bold tabular-nums ${selected ? "text-lime" : ""}`}>{p.day}</span>
+                </Link>
+              );
+            })}
+          </nav>
 
-      {/* Region + time */}
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4">
-        <Link href={href({ region: undefined })} scroll={false} className={chip(!region)}>全部地區 All areas</Link>
-        {REGIONS.map((r) => (
-          <Link key={r} href={href({ region: r })} scroll={false} className={chip(region === r)}>{r}</Link>
-        ))}
-      </div>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4">
-        <Link href={href({ time: undefined })} scroll={false} className={chip(!time)}>任何時間 Any time</Link>
-        {TIMES.map((t) => (
-          <Link key={t.key} href={href({ time: t.key })} scroll={false} className={chip(time?.key === t.key)}>{t.label}</Link>
-        ))}
-      </div>
-
-      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">Couldn&apos;t load slots: {error.message}</p>}
-
-      {slots.length === 0 && !error && (
-        <div className="rounded-2xl border border-dashed border-navy-900/20 bg-white/60 p-6 text-center">
-          <p className="font-display text-lg font-bold text-navy-900">No slots match</p>
-          <p className="mt-1 text-sm text-navy-950/65">Try another day or area. Venues post new slots all the time.</p>
-          <Link href="/courts" className="mt-3 inline-block text-sm font-semibold text-navy-700 underline underline-offset-4">Browse all courts</Link>
+          <SlotFilters
+            regions={REGIONS.map((r) => ({ value: r, label: r }))}
+            times={TIMES.map((t) => ({ value: t.key, label: t.label, hint: t.hint }))}
+            venues={venues}
+            current={{ date: f.date, region: f.region, time: f.time?.key ?? null, venue: f.venue }}
+          />
         </div>
-      )}
 
-      {[...byDay.entries()].map(([d, list]) => (
-        <section key={d} className="space-y-2.5">
-          {!date && (
-            <h2 className="section-label pt-1">
-              📅 {d === today ? "今日 Today" : formatDay(d)}
-            </h2>
+        <div className="flex flex-wrap items-center gap-2 py-5" role="status">
+          <p className="mr-1 text-muted">
+            <strong className="text-ink">
+              {slots.length} slot{slots.length === 1 ? "" : "s"}
+            </strong>{" "}
+            · {f.date ? dayLabel(f.date) : "next 14 days"}
+          </p>
+          {active.map((a) => (
+            <Link
+              key={a.href}
+              href={a.href}
+              scroll={false}
+              aria-label={`Remove filter: ${a.label}`}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line bg-white py-1 pr-2 pl-3 text-[13px] font-medium hover:border-ink"
+            >
+              {a.label}
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-muted" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </Link>
+          ))}
+          {active.length > 1 && (
+            <Link href={filtersHref(f, { region: null, time: null, venue: null })} scroll={false} className="text-[13px] font-semibold text-muted underline underline-offset-4 hover:text-ink">
+              Clear all
+            </Link>
           )}
-          {list.map((s) => {
-            const rate = s.discount_rate ?? Math.round(Number(s.discount_pct));
-            const hours = hoursBetween(s.starts_at, s.ends_at);
-            return (
-              <Link key={s.slot_id} href={`/slots/${s.slot_id}`} className="flex items-stretch overflow-hidden rounded-2xl border border-navy-900/10 bg-white shadow-sm transition active:scale-[0.99]">
-                <div className="on-dark flex w-[4.25rem] shrink-0 flex-col items-center justify-center bg-navy-900 px-1 py-3 text-white">
-                  <p className="font-display text-xl font-bold tabular-nums leading-none">{hkTime(s.starts_at)}</p>
-                  <p className="mt-1.5 text-[11px] font-semibold text-ball-400">{hours % 1 ? hours.toFixed(1) : hours} hr</p>
-                </div>
-                <div className="flex min-w-0 flex-1 items-center gap-2.5 p-3">
-                  <VenueBadge name={s.venue_name} size={34} />
-                  <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 font-semibold leading-snug text-navy-900">{s.venue_name}</p>
-                    <p className="truncate text-xs text-navy-950/60">{s.court_name} · {s.district}</p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className="font-display text-lg font-bold leading-none text-navy-900">HK${Number(s.discounted_price)}</p>
-                    <p className="mt-1.5 flex items-center justify-end gap-1.5 text-xs">
-                      <span className="text-navy-950/40 line-through">${Number(s.normal_price)}</span>
-                      <span className="rounded bg-ball-400 px-1.5 py-0.5 font-display text-[11px] font-bold text-navy-900">−{rate}%</span>
-                    </p>
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </section>
-      ))}
+        </div>
+
+        {error && <ErrorBox message={`Couldn't load slots: ${error.message}`} />}
+
+        {slots.length === 0 && !error && (
+          <EmptyState
+            title="No slots match"
+            action={active.length || f.date ? { href: "/slots", label: "Show all slots" } : { href: "/courts", label: "Browse all courts" }}
+          >
+            {active.length || f.date
+              ? "Try another day, area or time. Venues post new slots every day."
+              : "No venue has posted a slot yet. Check back soon: venues post spare court time every day."}
+          </EmptyState>
+        )}
+
+        <div className="space-y-8">
+          {[...byDay.entries()].map(([d, list]) => (
+            <section key={d} aria-labelledby={`day-${d}`}>
+              <h2 id={`day-${d}`} className="mb-3 flex items-baseline gap-2 text-lg font-bold tracking-[-0.02em]">
+                {dayLabel(d)}
+                {d !== today && d !== addDays(today, 1) ? null : <span className="text-sm font-normal text-muted">{dayParts(d).weekday} {dayParts(d).day} {dayParts(d).month}</span>}
+                <span className="ml-auto text-sm font-normal text-muted">
+                  {list.length} slot{list.length === 1 ? "" : "s"}
+                </span>
+              </h2>
+              <div className="grid gap-2.5 md:grid-cols-2">
+                {list.map((s) => (
+                  <SlotCard key={s.slot_id} s={s} />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      </Container>
     </main>
   );
 }

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { cancelMyBooking, reportPaid } from "./actions";
-import { ErrorBox, buttonClass } from "@/components/ui";
+import { ErrorBox, buttonClass, secondaryButtonClass } from "@/components/ui";
 
 // Live "Pay within 52:10" countdown. Refreshes the page when time runs out.
 export function Countdown({ dueAt }: { dueAt: string }) {
@@ -21,12 +21,19 @@ export function Countdown({ dueAt }: { dueAt: string }) {
   const s = Math.floor((left % 60000) / 1000);
   const urgent = left < 10 * 60000;
   return (
-    <div className={`rounded-xl p-3 text-center ${urgent ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-900"}`}>
-      <p className="text-xs font-medium">Pay within</p>
-      <p className="text-3xl font-bold tabular-nums">
+    <div
+      role="timer"
+      className={`flex items-center justify-between gap-4 rounded-md border border-l-[3px] px-4 py-3 ${
+        urgent ? "border-line border-l-danger bg-white text-danger" : "border-warn-line bg-warn-soft text-warn"
+      }`}
+    >
+      <p className="text-sm">
+        <strong className="block">Pay within</strong>
+        or the slot is released
+      </p>
+      <p className="text-[32px] leading-none font-bold tabular-nums">
         {m}:{String(s).padStart(2, "0")}
       </p>
-      <p className="text-xs">or the slot is released</p>
     </div>
   );
 }
@@ -43,7 +50,7 @@ export function PaidButton({ bookingId }: { bookingId: string }) {
     >
       <input type="hidden" name="booking_id" value={bookingId} />
       <ErrorBox message={state?.error} />
-      <button disabled={pending} className={buttonClass}>{pending ? "Sending…" : "I've paid"}</button>
+      <button disabled={pending} className={buttonClass}>{pending ? "Sending…" : "I've paid the venue"}</button>
     </form>
   );
 }
@@ -60,7 +67,7 @@ export function CancelButton({ bookingId }: { bookingId: string }) {
     >
       <input type="hidden" name="booking_id" value={bookingId} />
       <ErrorBox message={state?.error} />
-      <button disabled={pending} className="w-full rounded-lg border border-navy-900/15 px-4 py-3 font-medium text-red-700">
+      <button disabled={pending} className={`${secondaryButtonClass} text-danger`}>
         {pending ? "Cancelling…" : "Cancel booking (free, before paying)"}
       </button>
     </form>

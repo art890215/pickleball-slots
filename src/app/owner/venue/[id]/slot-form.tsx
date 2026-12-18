@@ -23,7 +23,7 @@ function endTime(start: string, minutes: number) {
 }
 
 const chip = (active: boolean) =>
-  `rounded-lg border px-3 py-2 text-sm font-medium ${active ? "border-navy-900 bg-navy-900 text-white" : "border-navy-900/15 bg-white"}`;
+  `min-h-11 rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${active ? "border-ink bg-lime-soft text-ink" : "border-field bg-white hover:border-ink"}`;
 
 export function SlotForm({
   venueId,
@@ -70,13 +70,13 @@ export function SlotForm({
       <input type="hidden" name="normal_price" value={normal ?? ""} />
       <input type="hidden" name="discount_rate" value={rate ?? ""} />
 
-      <p className="text-sm text-navy-950/60">
-        Adding to <strong className="text-black">{dateLabel}</strong>
+      <p className="text-sm text-muted">
+        Adding to <strong className="text-ink">{dateLabel}</strong>
       </p>
 
       {courts.length > 1 && (
         <div>
-          <p className="mb-1.5 text-sm font-medium">Court</p>
+          <p className="mb-2 text-sm font-semibold">Court</p>
           <div className="flex flex-wrap gap-2">
             {courts.map((c) => (
               <button type="button" key={c.id} onClick={() => setCourtId(c.id)} className={chip(courtId === c.id)}>
@@ -89,16 +89,16 @@ export function SlotForm({
 
       <div className="grid grid-cols-2 gap-3">
         <label className="block">
-          <span className="text-sm font-medium">Start</span>
-          <select value={start} onChange={(e) => { setStart(e.target.value); setOverride(null); }} name="start" className={`${inputClass} mt-1`}>
+          <span className="mb-2 block text-sm font-semibold">Start</span>
+          <select value={start} onChange={(e) => { setStart(e.target.value); setOverride(null); }} name="start" className={inputClass}>
             {START_TIMES.map((t) => <option key={t}>{t}</option>)}
           </select>
         </label>
         <div>
-          <span className="text-sm font-medium">Ends</span>
-          <p className="mt-1 rounded-lg bg-navy-900/[0.04] px-3 py-2.5 text-base">
+          <span className="mb-2 block text-sm font-semibold">Ends</span>
+          <p className="flex h-12 items-center rounded-md bg-surface px-3.5 text-base">
             {endTime(start, duration)}
-            {endTime(start, duration) <= start && <span className="ml-1 text-xs text-navy-950/50">next day</span>}
+            {endTime(start, duration) <= start && <span className="ml-1 text-xs text-muted">next day</span>}
           </p>
         </div>
       </div>
@@ -111,14 +111,14 @@ export function SlotForm({
       </div>
 
       {/* Original price */}
-      <div className="rounded-xl bg-navy-900/[0.03] p-3">
+      <div className="rounded-md border border-line bg-surface p-3.5">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="text-sm font-medium">Original price</span>
+          <span className="text-sm font-semibold">Original price</span>
           {override === null ? (
             <span className="text-lg font-semibold">{listPrice !== null ? `HK$${listPrice}` : "—"}</span>
           ) : (
             <div className="relative w-32">
-              <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-navy-950/50">HK$</span>
+              <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-muted">HK$</span>
               <input
                 type="number"
                 inputMode="numeric"
@@ -126,12 +126,12 @@ export function SlotForm({
                 autoFocus
                 value={override}
                 onChange={(e) => setOverride(e.target.value)}
-                className="w-full rounded-lg border border-navy-900/20 bg-white py-1.5 pl-10 pr-2 text-right text-base"
+                className="h-10 w-full rounded-md border border-field bg-white pr-2 pl-10 text-right text-base outline-none focus:border-2 focus:border-ink"
               />
             </div>
           )}
         </div>
-        <p className="mt-1 text-xs text-navy-950/60">
+        <p className="mt-1.5 text-xs text-muted">
           {override !== null ? (
             <>Custom price for this slot only (e.g. a public holiday). </>
           ) : listPrice !== null ? (
@@ -142,18 +142,18 @@ export function SlotForm({
             <>You haven&apos;t set a price list yet. </>
           )}
           {override === null ? (
-            <button type="button" onClick={() => setOverride(listPrice ? String(listPrice) : "")} className="text-navy-700 underline">
+            <button type="button" onClick={() => setOverride(listPrice ? String(listPrice) : "")} className="font-semibold text-ink underline underline-offset-2">
               {listPrice !== null ? "Change for this slot" : "Enter a price"}
             </button>
           ) : (
-            <button type="button" onClick={() => setOverride(null)} className="text-navy-700 underline">
+            <button type="button" onClick={() => setOverride(null)} className="font-semibold text-ink underline underline-offset-2">
               Use price list
             </button>
           )}
           {!rules.length && (
             <>
               {" · "}
-              <Link href={`/owner/venue/${venueId}/setup`} className="text-navy-700 underline">Set up price list</Link>
+              <Link href={`/owner/venue/${venueId}/setup`} className="font-semibold text-ink underline underline-offset-2">Set up price list</Link>
             </>
           )}
         </p>
@@ -161,7 +161,7 @@ export function SlotForm({
 
       {/* Discount */}
       <div>
-        <p className="mb-1.5 text-sm font-medium">Discount</p>
+        <p className="mb-2 text-sm font-semibold">Discount</p>
         <div className="grid grid-cols-5 gap-1.5">
           {DISCOUNT_RATES.map((r) => (
             <button type="button" key={r} onClick={() => setRate(r)} className={`${chip(rate === r)} px-0`} aria-pressed={rate === r}>
@@ -172,11 +172,11 @@ export function SlotForm({
       </div>
 
       {discounted !== null && normal && (
-        <div className="flex items-center justify-between rounded-xl border border-ball-400 bg-ball-50 px-3 py-2.5">
-          <span className="text-sm font-medium text-navy-900">Players pay</span>
+        <div className="flex items-center justify-between rounded-md border border-ink/20 bg-lime-soft px-3.5 py-3">
+          <span className="text-sm font-semibold">Players pay</span>
           <span>
-            <span className="font-display text-xl font-bold text-navy-900">HK${discounted}</span>{" "}
-            <span className="text-sm text-navy-950/40 line-through">HK${normal}</span>
+            <span className="text-xl font-bold">HK${discounted}</span>{" "}
+            <span className="text-sm text-muted line-through">HK${normal}</span>
           </span>
         </div>
       )}

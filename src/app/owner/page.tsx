@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { logOut } from "./actions";
 import { VenueForm } from "./venue-form";
 import { googleMapsUrl, instagramUrl } from "@/lib/venue-links";
+import { VenueBadge } from "@/components/venue-badge";
+import { Container, NoticeBox, PageHeading, Tag, buttonClass, cardClass, secondaryButtonClass, smallButtonClass, type TagTone } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -22,27 +24,27 @@ type Venue = {
 
 const statusText: Record<
   Venue["status"],
-  { label: string; note: string; className: string }
+  { label: string; note: string; tone: TagTone }
 > = {
   pending: {
     label: "Waiting for approval",
     note: "We're reviewing your venue. You'll be able to add slots once it's approved.",
-    className: "bg-amber-100 text-amber-900",
+    tone: "warning",
   },
   approved: {
     label: "Approved",
     note: "Your venue is live. Post discounted slots to fill empty court time.",
-    className: "bg-emerald-100 text-emerald-900",
+    tone: "success",
   },
   rejected: {
     label: "Not approved",
     note: "Please contact us on WhatsApp if you think this is a mistake.",
-    className: "bg-red-100 text-red-900",
+    tone: "danger",
   },
   suspended: {
     label: "Suspended",
     note: "Your venue is hidden from players. Please contact us.",
-    className: "bg-red-100 text-red-900",
+    tone: "danger",
   },
 };
 
@@ -83,140 +85,123 @@ export default async function OwnerHomePage({
     .filter((v): v is Venue => v !== null);
 
   return (
-    <main className="space-y-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold leading-tight">
-            Hi {profile?.full_name ?? "there"}
-          </h1>
-          <p className="text-sm text-navy-950/60">{user.email}</p>
-        </div>
-        <form action={logOut}>
-          <button className="rounded-lg border border-navy-900/15 px-3 py-1.5 text-sm">
-            Log out
-          </button>
-        </form>
-      </div>
+    <main className="pt-6 pb-16 sm:pt-10 sm:pb-24">
+      <Container narrow>
+        <PageHeading
+          eyebrow="For venues"
+          title={`Hi ${profile?.full_name ?? "there"}`}
+          description={user.email}
+          action={
+            <form action={logOut}>
+              <button className={smallButtonClass}>Log out</button>
+            </form>
+          }
+        />
 
-      {profile?.is_platform_admin && (
-        <Link
-          href="/admin"
-          className="flex items-center justify-between rounded-xl border border-navy-900 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
-        >
-          <span>Platform admin: claim links, approvals, hidden venues</span>
-          <span>Admin page →</span>
-        </Link>
-      )}
+        <div className="space-y-4">
+          {profile?.is_platform_admin && (
+            <Link href="/admin" className="flex items-center justify-between gap-3 rounded-md border border-l-[3px] border-line border-l-ink bg-surface px-4 py-3 text-sm">
+              <span>Platform admin: claim links, approvals, hidden venues</span>
+              <span className="font-semibold">Admin page →</span>
+            </Link>
+          )}
 
-      {claimed && (
-        <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-          🎉 Your venue is now yours to manage. Thanks for joining!
-        </p>
-      )}
+          {claimed && <NoticeBox message="🎉 Your venue is now yours to manage. Thanks for joining!" />}
 
-      {venues.length === 0 ? (
-        <>
-          <p className="text-sm text-navy-950/70">
-            Tell us about your venue. Once we approve it, you can start posting
-            discounted slots.
-          </p>
-          <VenueForm
-            districts={districts ?? []}
-            defaultName={profile?.full_name ?? ""}
-            defaultPhone={profile?.phone ?? ""}
-            defaultEmail={user.email ?? ""}
-          />
-        </>
-      ) : (
-        venues.map((v) => {
-          const s = statusText[v.status];
-          return (
-            <section
-              key={v.id}
-              className="space-y-3 rounded-xl border border-navy-900/10 bg-white p-4"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="font-semibold">{v.name}</h2>
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${s.className}`}
-                >
-                  {s.label}
-                </span>
+          {venues.length === 0 ? (
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-xl font-bold tracking-[-0.02em]">Tell us about your venue</h2>
+                <p className="mt-1 text-sm text-muted">Once we approve it, you can start posting discounted slots.</p>
               </div>
-              <dl className="space-y-1 text-sm">
-                <div>
-                  <dt className="inline text-navy-950/60">Address: </dt>
-                  <dd className="inline">{v.address}</dd>
-                </div>
-                <div>
-                  <dt className="inline text-navy-950/60">District: </dt>
-                  <dd className="inline">
-                    {v.district} ({v.region})
-                  </dd>
-                </div>
-                <div>
-                  <dt className="inline text-navy-950/60">WhatsApp: </dt>
-                  <dd className="inline">{v.whatsapp}</dd>
-                </div>
-                {v.instagram && (
-                  <div>
-                    <dt className="inline text-navy-950/60">Instagram: </dt>
-                    <dd className="inline">
-                      <a
-                        href={instagramUrl(v.instagram)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-navy-700 underline"
-                      >
-                        @{v.instagram}
-                      </a>
-                    </dd>
+              <VenueForm
+                districts={districts ?? []}
+                defaultName={profile?.full_name ?? ""}
+                defaultPhone={profile?.phone ?? ""}
+                defaultEmail={user.email ?? ""}
+              />
+            </div>
+          ) : (
+            venues.map((v) => {
+              const st = statusText[v.status];
+              return (
+                <section key={v.id} className={`${cardClass} p-5 sm:p-7`}>
+                  <div className="flex items-start gap-3.5">
+                    <VenueBadge name={v.name} size={48} />
+                    <div className="min-w-0 flex-1">
+                      <h2 className="text-xl leading-snug font-bold tracking-[-0.02em]">{v.name}</h2>
+                      <p className="mt-0.5 text-sm text-muted">
+                        {v.district} · {v.region}
+                      </p>
+                    </div>
+                    <Tag tone={st.tone}>{st.label}</Tag>
                   </div>
-                )}
-                {v.contact_email && (
-                  <div>
-                    <dt className="inline text-navy-950/60">Email: </dt>
-                    <dd className="inline break-all">{v.contact_email}</dd>
-                  </div>
-                )}
-                {v.applicant_title && (
-                  <div>
-                    <dt className="inline text-navy-950/60">Applied by: </dt>
-                    <dd className="inline">
-                      {profile?.full_name}, {v.applicant_title}
-                    </dd>
-                  </div>
-                )}
-              </dl>
-              <a
-                href={googleMapsUrl(v.name, v.address)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block text-sm font-medium text-navy-700 underline"
-              >
-                📍 Open in Google Maps ↗
-              </a>
-              <p className="text-sm text-navy-950/70">{s.note}</p>
-              {v.status === "approved" && (
-                <div className="grid grid-cols-2 gap-2">
-                  <Link
-                    href={`/owner/venue/${v.id}/setup`}
-                    className="rounded-lg border border-navy-900/15 px-3 py-3 text-center text-sm font-medium"
-                  >
-                    Venue setup
-                  </Link>
-                  <Link
-                    href={`/owner/venue/${v.id}`}
-                    className="rounded-lg bg-navy-900 px-3 py-3 text-center text-sm font-medium text-white"
-                  >
-                    Manage slots →
-                  </Link>
-                </div>
-              )}
-            </section>
-          );
-        })
-      )}
+                  <p className="mt-4 text-sm text-muted">{st.note}</p>
+
+                  {v.status === "approved" && (
+                    <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+                      <Link href={`/owner/venue/${v.id}`} className={buttonClass}>
+                        Manage slots and bookings
+                      </Link>
+                      <Link href={`/owner/venue/${v.id}/setup`} className={secondaryButtonClass}>
+                        Venue setup
+                      </Link>
+                    </div>
+                  )}
+
+                  <details className="group mt-5 border-t border-line pt-4">
+                    <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold">
+                      Venue details
+                      <svg viewBox="0 0 24 24" className="h-4 w-4 text-muted transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+                        <path d="m7 10 5 5 5-5" />
+                      </svg>
+                    </summary>
+                    <dl className="mt-3 grid gap-x-6 gap-y-2.5 text-sm sm:grid-cols-2">
+                      <div>
+                        <dt className="text-muted">Address</dt>
+                        <dd>
+                          {v.address}{" "}
+                          <a href={googleMapsUrl(v.name, v.address)} target="_blank" rel="noopener noreferrer" className="font-semibold whitespace-nowrap underline underline-offset-2">
+                            Map ↗
+                          </a>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted">WhatsApp</dt>
+                        <dd>{v.whatsapp}</dd>
+                      </div>
+                      {v.instagram && (
+                        <div>
+                          <dt className="text-muted">Instagram</dt>
+                          <dd>
+                            <a href={instagramUrl(v.instagram)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                              @{v.instagram}
+                            </a>
+                          </dd>
+                        </div>
+                      )}
+                      {v.contact_email && (
+                        <div>
+                          <dt className="text-muted">Email</dt>
+                          <dd className="break-all">{v.contact_email}</dd>
+                        </div>
+                      )}
+                      {v.applicant_title && (
+                        <div>
+                          <dt className="text-muted">Applied by</dt>
+                          <dd>
+                            {profile?.full_name}, {v.applicant_title}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                  </details>
+                </section>
+              );
+            })
+          )}
+        </div>
+      </Container>
     </main>
   );
 }
