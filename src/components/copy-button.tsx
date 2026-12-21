@@ -5,7 +5,7 @@ import { useState } from "react";
 export function CopyButton({
   text,
   label = "Copy link",
-  className = "rounded-lg border border-field px-3 py-1.5 text-sm",
+  className = "inline-flex min-h-9 items-center rounded-md border border-field bg-white px-3 text-[13px] font-semibold text-ink hover:border-ink hover:bg-surface",
 }: {
   text: string;
   label?: string;

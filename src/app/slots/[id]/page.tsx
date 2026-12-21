@@ -85,7 +85,7 @@ export default async function SlotPage({ params }: { params: Promise<{ id: strin
       <Container>
         <BackLink href="/slots">All slots</BackLink>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
           <div className="space-y-5">
             {/* Time and price */}
             <section className="overflow-hidden rounded-xl bg-ink text-white">

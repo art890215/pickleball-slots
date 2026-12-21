@@ -7,6 +7,7 @@ import { VenueBadge } from "@/components/venue-badge";
 import { googleMapsUrl, whatsappUrl } from "@/lib/venue-links";
 import { createClaimLink, setVenueStatus } from "./actions";
 import { CopyButton } from "@/components/copy-button";
+import { Container, PageHeading, SectionCard, Tag } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin | Pickleball Slots HK", robots: { index: false } };
@@ -32,7 +33,7 @@ function claimOf(v: Venue) {
   return c ?? null;
 }
 
-const smallBtn = "rounded-lg border border-field px-3 py-1.5 text-sm";
+const smallBtn = "inline-flex min-h-9 items-center rounded-md border border-field bg-white px-3 text-[13px] font-semibold text-ink hover:border-ink hover:bg-surface";
 const greenBtn = "inline-flex min-h-9 items-center rounded-md bg-lime px-3 text-[13px] font-semibold text-ink hover:bg-lime-hover";
 
 function StatusButton({ id, status, label, className }: { id: string; status: string; label: string; className: string }) {
@@ -55,9 +56,10 @@ export default async function AdminPage() {
   const { data: me } = await supabase.from("profiles").select("is_platform_admin").eq("id", user.id).single();
   if (!me?.is_platform_admin) {
     return (
-      <main className="mx-auto w-full max-w-[760px] px-4 pt-6 pb-16 sm:px-8 sm:pt-10 sm:pb-24 space-y-2">
-        <h1 className="text-2xl font-bold leading-tight">Admins only</h1>
-        <p className="text-sm text-muted">This page is for the platform admin.</p>
+      <main className="pt-6 pb-16 sm:pt-10">
+        <Container narrow>
+          <PageHeading eyebrow="Platform admin" title="Admins only" description="This page is for the platform admin." />
+        </Container>
       </main>
     );
   }
@@ -78,111 +80,144 @@ export default async function AdminPage() {
   const unclaimed = venues.filter((v) => !v.is_claimed && v.status === "approved");
   const claimedCount = venues.filter((v) => v.is_claimed && v.status === "approved").length;
 
+  const stats = [
+    { label: "Waiting for approval", value: applications.length, alert: applications.length > 0 },
+    { label: "Venues joined", value: claimedCount },
+    { label: "Listed, not claimed", value: unclaimed.length },
+    { label: "Hidden", value: hidden.length },
+  ];
+
   return (
-    <main className="mx-auto w-full max-w-[760px] px-4 pt-6 pb-16 sm:px-8 sm:pt-10 sm:pb-24 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold leading-tight">Admin</h1>
-        <p className="mt-1 text-sm text-muted">
-          {claimedCount} venues joined · {unclaimed.length} listed but not claimed · {hidden.length} hidden ·{" "}
-          {applications.length} waiting for approval
-        </p>
-      </div>
+    <main className="pt-6 pb-16 sm:pt-10 sm:pb-24">
+      <Container>
+        <PageHeading
+          eyebrow="Platform admin"
+          title="Admin"
+          description="Approve venue owners, send claim links, and choose which venues show on the Courts page."
+          action={
+            <Link href="/courts" className={smallBtn}>
+              View public directory ↗
+            </Link>
+          }
+        />
 
-      <section className="space-y-3">
-        <h2 className="font-semibold">Owner applications ({applications.length})</h2>
-        {applications.length === 0 && <p className="text-sm text-muted">None waiting.</p>}
-        {applications.map((v) => (
-          <div key={v.id} className="space-y-2 rounded-xl border border-line bg-white p-4">
-            <div className="flex gap-3">
-              <VenueBadge name={v.name} size={40} />
-              <div className="min-w-0 text-sm">
-                <p className="font-semibold">{v.name}</p>
-                <p className="text-muted">{v.address} · {v.district}</p>
-                <p>WhatsApp {v.whatsapp} · @{v.instagram} · {v.contact_email}</p>
-                <p className="text-muted">Applicant title: {v.applicant_title}</p>
-              </div>
+        <dl className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {stats.map((st) => (
+            <div key={st.label} className={`rounded-[10px] border p-4 sm:p-5 ${st.alert ? "border-warn-line bg-warn-soft" : "border-ink/8 bg-white"}`}>
+              <dt className={`text-[13px] ${st.alert ? "text-warn" : "text-muted"}`}>{st.label}</dt>
+              <dd className="mt-1 text-[32px] leading-none font-bold tracking-[-0.03em] tabular-nums">{st.value}</dd>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <StatusButton id={v.id} status="approved" label="Approve" className={greenBtn} />
-              <StatusButton id={v.id} status="rejected" label="Reject" className={smallBtn} />
-              <a href={googleMapsUrl(v.name, v.address)} target="_blank" rel="noopener noreferrer" className={smallBtn}>
-                📍 Map
-              </a>
-            </div>
-          </div>
-        ))}
-      </section>
+          ))}
+        </dl>
 
-      <section className="space-y-3">
-        <h2 className="font-semibold">Hidden venues to review ({hidden.length})</h2>
-        <p className="text-sm text-muted">
-          Imported venues that need checking first (see the &ldquo;Please Check&rdquo; column in the venue
-          spreadsheet). Show them once you&apos;ve confirmed the details.
-        </p>
-        {hidden.length === 0 && <p className="text-sm text-muted">None. All imported venues are showing.</p>}
-        {hidden.map((v) => (
-          <div key={v.id} className="flex items-center gap-3 rounded-xl border border-line bg-white p-3">
-            <VenueBadge name={v.name} size={32} />
-            <span className="min-w-0 flex-1 truncate text-sm">{v.name}</span>
-            <StatusButton id={v.id} status="approved" label="Show on Courts page" className={`${greenBtn} shrink-0`} />
-          </div>
-        ))}
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="font-semibold">Claim links ({unclaimed.length})</h2>
-        <p className="text-sm text-muted">
-          Send each venue its private link. Once they claim it, the venue is theirs and goes live
-          straight away. Anyone with a link can claim that venue, so only send it to the owner.
-        </p>
-        {unclaimed.map((v) => {
-          const claim = claimOf(v);
-          const link = claim ? `${origin}/claim/${claim.token}` : null;
-          const message = link
-            ? `Hi ${v.name}! Your venue is listed on Pickleball Slots HK. Claim your free listing here to post discounted slots and fill empty court time: ${link}`
-            : "";
-          return (
-            <details key={v.id} className="rounded-xl border border-line bg-white p-3">
-              <summary className="flex cursor-pointer list-none items-center gap-3">
-                <VenueBadge name={v.name} size={32} />
-                <span className="min-w-0 flex-1 truncate text-sm font-medium">{v.name}</span>
-                <span className="text-xs text-muted">{v.district}</span>
-              </summary>
-              <div className="mt-3 space-y-2 text-sm">
-                {link ? (
-                  <>
-                    <p className="break-all rounded-lg bg-surface px-2 py-1.5 font-mono text-xs">{link}</p>
-                    <div className="flex flex-wrap gap-2">
-                      <CopyButton text={link} />
-                      <CopyButton text={message} label="Copy message" />
-                      {v.whatsapp && (
-                        <a href={whatsappUrl(v.whatsapp, message)} target="_blank" rel="noopener noreferrer" className={greenBtn}>
-                          Send on WhatsApp
-                        </a>
-                      )}
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+          <div className="space-y-6">
+            <SectionCard title={`Owner applications (${applications.length})`} description="New venues that signed up themselves. Check the details, then approve.">
+              {applications.length === 0 && <p className="text-sm text-muted">None waiting.</p>}
+              <div className="space-y-3">
+                {applications.map((v) => (
+                  <div key={v.id} className="rounded-md border border-line p-4">
+                    <div className="flex gap-3">
+                      <VenueBadge name={v.name} size={40} />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold">{v.name}</p>
+                        <p className="text-sm text-muted">
+                          {v.address} · {v.district}
+                        </p>
+                      </div>
+                      <Tag tone="warning">Pending</Tag>
                     </div>
-                  </>
-                ) : (
-                  <form action={createClaimLink}>
-                    <input type="hidden" name="venue_id" value={v.id} />
-                    <button className={greenBtn}>Create claim link</button>
-                  </form>
-                )}
-                <div className="flex flex-wrap gap-2">
-                  <StatusButton id={v.id} status="pending" label="Hide from directory" className={smallBtn} />
-                </div>
+                    <dl className="mt-3 grid gap-x-4 gap-y-1.5 border-t border-line pt-3 text-sm sm:grid-cols-2">
+                      <div><dt className="inline text-muted">WhatsApp </dt><dd className="inline">{v.whatsapp}</dd></div>
+                      <div><dt className="inline text-muted">Instagram </dt><dd className="inline">@{v.instagram}</dd></div>
+                      <div className="break-all"><dt className="inline text-muted">Email </dt><dd className="inline">{v.contact_email}</dd></div>
+                      <div><dt className="inline text-muted">Applicant </dt><dd className="inline">{v.applicant_title}</dd></div>
+                    </dl>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <StatusButton id={v.id} status="approved" label="Approve" className={greenBtn} />
+                      <StatusButton id={v.id} status="rejected" label="Reject" className={smallBtn} />
+                      <a href={googleMapsUrl(v.name, v.address)} target="_blank" rel="noopener noreferrer" className={smallBtn}>
+                        Map ↗
+                      </a>
+                    </div>
+                  </div>
+                ))}
               </div>
-            </details>
-          );
-        })}
-      </section>
+            </SectionCard>
 
+            <SectionCard
+              title={`Hidden venues to review (${hidden.length})`}
+              description="Imported venues that need checking first (see the “Please Check” column in the venue spreadsheet). Show them once you've confirmed the details."
+            >
+              {hidden.length === 0 && <p className="text-sm text-muted">None. All imported venues are showing.</p>}
+              <ul className="divide-y divide-line">
+                {hidden.map((v) => (
+                  <li key={v.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+                    <VenueBadge name={v.name} size={32} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold">{v.name}</span>
+                      <span className="block text-xs text-muted">{v.district}</span>
+                    </span>
+                    <StatusButton id={v.id} status="approved" label="Show on Courts page" className={`${greenBtn} shrink-0`} />
+                  </li>
+                ))}
+              </ul>
+            </SectionCard>
+          </div>
 
-      <p className="text-center text-sm">
-        <Link href="/courts" className="text-ink underline">
-          View the public directory
-        </Link>
-      </p>
+          <SectionCard
+            title={`Claim links (${unclaimed.length})`}
+            description="Send each venue its private link. Once they claim it, the venue is theirs and goes live straight away. Anyone with a link can claim that venue, so only send it to the owner."
+          >
+            <div className="divide-y divide-line">
+              {unclaimed.map((v) => {
+                const claim = claimOf(v);
+                const link = claim ? `${origin}/claim/${claim.token}` : null;
+                const message = link
+                  ? `Hi ${v.name}! Your venue is listed on Pickleball Slots HK. Claim your free listing here to post discounted slots and fill empty court time: ${link}`
+                  : "";
+                return (
+                  <details key={v.id} className="group py-1 first:pt-0 last:pb-0">
+                    <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3">
+                      <VenueBadge name={v.name} size={32} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold">{v.name}</span>
+                        <span className="block text-xs text-muted">{v.district}</span>
+                      </span>
+                      {link ? <Tag tone="info">Link ready</Tag> : <Tag>No link yet</Tag>}
+                      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+                        <path d="m7 10 5 5 5-5" />
+                      </svg>
+                    </summary>
+                    <div className="mb-3 ml-11 space-y-2.5 text-sm">
+                      {link ? (
+                        <>
+                          <p className="rounded-md bg-surface px-3 py-2 font-mono text-xs break-all">{link}</p>
+                          <div className="flex flex-wrap gap-2">
+                            {v.whatsapp && (
+                              <a href={whatsappUrl(v.whatsapp, message)} target="_blank" rel="noopener noreferrer" className={greenBtn}>
+                                Send on WhatsApp
+                              </a>
+                            )}
+                            <CopyButton text={message} label="Copy message" />
+                            <CopyButton text={link} />
+                          </div>
+                        </>
+                      ) : (
+                        <form action={createClaimLink}>
+                          <input type="hidden" name="venue_id" value={v.id} />
+                          <button className={greenBtn}>Create claim link</button>
+                        </form>
+                      )}
+                      <StatusButton id={v.id} status="pending" label="Hide from directory" className={smallBtn} />
+                    </div>
+                  </details>
+                );
+              })}
+            </div>
+          </SectionCard>
+        </div>
+      </Container>
     </main>
   );
 }
