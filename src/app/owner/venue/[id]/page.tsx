@@ -177,7 +177,7 @@ export default async function VenueSlotsPage({
                 return (
                   <Link key={d} href={`/owner/venue/${id}?date=${d}`} scroll={false} aria-current={active ? "date" : undefined} className={dayChip(active)}>
                     <span className={`text-[11px] font-medium ${active ? "text-white/70" : "text-muted"}`}>{d === today ? "Today" : p.weekday}</span>
-                    <span className={`text-xl leading-tight font-bold tabular-nums ${active ? "text-lime" : ""}`}>{p.day}</span>
+                    <span className={`text-xl leading-tight font-bold tabular-nums ${active ? "text-accent" : ""}`}>{p.day}</span>
                     <span className="mt-0.5 flex h-2 gap-0.5">
                       {c?.open ? <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-white" : "bg-ink/40"}`} /> : null}
                       {c?.booked ? <span className="h-1.5 w-1.5 rounded-full bg-warn-line" /> : null}
@@ -196,7 +196,7 @@ export default async function VenueSlotsPage({
               <div className="flex items-center justify-between gap-3">
                 <h2 id="day-heading" className="text-lg font-bold tracking-[-0.02em]">{date === today ? "Today" : formatDay(date)}</h2>
                 {courts.length > 0 && (
-                  <a href="#add-slot" className="inline-flex min-h-9 items-center rounded-md bg-lime px-3 text-[13px] font-semibold hover:bg-lime-hover lg:hidden">
+                  <a href="#add-slot" className="inline-flex min-h-9 items-center rounded-md bg-accent px-3 text-[13px] font-semibold hover:bg-accent-hover lg:hidden">
                     + Add a slot
                   </a>
                 )}
@@ -228,7 +228,7 @@ export default async function VenueSlotsPage({
                                 : booking && !paid
                                   ? "border-warn-line bg-warn-soft/60"
                                   : paid
-                                    ? "border-ink/20 bg-lime-soft"
+                                    ? "border-ink/20 bg-accent-soft"
                                     : "border-ink/8 bg-white"
                             }`}
                           >

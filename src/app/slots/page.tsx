@@ -44,7 +44,7 @@ export default async function SlotsPage({ searchParams }: { searchParams: Promis
           <nav aria-label="Day" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:-mx-8 sm:px-8">
             <Link href={filtersHref(f, { date: null })} scroll={false} aria-current={!f.date ? "date" : undefined} className={dayChip(!f.date)}>
               <span className={`text-[11px] font-medium ${!f.date ? "text-white/70" : "text-muted"}`}>Any</span>
-              <span className={`text-[15px] leading-tight font-bold ${!f.date ? "text-lime" : ""}`}>day</span>
+              <span className={`text-[15px] leading-tight font-bold ${!f.date ? "text-accent" : ""}`}>day</span>
             </Link>
             {Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(today, i)).map((d) => {
               const p = dayParts(d);
@@ -52,7 +52,7 @@ export default async function SlotsPage({ searchParams }: { searchParams: Promis
               return (
                 <Link key={d} href={filtersHref(f, { date: d })} scroll={false} aria-current={selected ? "date" : undefined} className={dayChip(selected)}>
                   <span className={`text-[11px] font-medium ${selected ? "text-white/70" : "text-muted"}`}>{d === today ? "Today" : p.weekday}</span>
-                  <span className={`text-xl leading-tight font-bold tabular-nums ${selected ? "text-lime" : ""}`}>{p.day}</span>
+                  <span className={`text-xl leading-tight font-bold tabular-nums ${selected ? "text-accent" : ""}`}>{p.day}</span>
                 </Link>
               );
             })}

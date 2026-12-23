@@ -1,25 +1,27 @@
 @import "tailwindcss";
 
 /*
- * Design tokens, copied from the HKPPT site's theme (shared/theme/palette.ts)
- * so both HKPPT sites look like one family.
+ * Colour themes. The whole site is drawn from these few colours, so a theme is
+ * switched by changing one word: SITE_THEME in src/lib/theme.ts.
  *
- *   ink        #001327  text, dark surfaces, footer
- *   lime       #B6FF00  primary buttons, highlights
- *   lime-soft  #F5FFDB  selected states, success notes
- *   muted      #5C6875  secondary text
- *   line       #DCE3EC  borders and dividers
- *   page       #F4F7FB  page background; content sits on white cards
+ *   ink           text, dark panels, footer
+ *   ink-alt       second dark colour (venue initials badges)
+ *   accent        main buttons, highlights, discount tags (always light: dark text sits on it)
+ *   accent-soft   selected states and success notes
+ *   accent-deep   darker accent for charts on white
+ *   muted / line  secondary text and borders
+ *   page          page background; content sits on white cards
  *
- * The navy-* and ball-* scales are kept for older screens (admin, setup forms).
+ * The default below is the HKPPT theme; the others override it by name.
  */
 @theme static {
   --color-ink: #001327;
   --color-ink-2: #142638;
-  --color-ink-alt: #001f3d;
-  --color-lime: #b6ff00;
-  --color-lime-hover: #a9ed00;
-  --color-lime-soft: #f5ffdb;
+  --color-ink-alt: #35597f;
+  --color-accent: #b6ff00;
+  --color-accent-hover: #a9ed00;
+  --color-accent-soft: #f5ffdb;
+  --color-accent-deep: #5f8a00;
   --color-muted: #5c6875;
   --color-line: #dce3ec;
   --color-field: #bcc3c9;
@@ -30,29 +32,57 @@
   --color-warn: #7a4100;
   --color-warn-line: #ffb020;
   --color-warn-soft: #fff4e5;
+}
 
-  --color-navy-50: #f1f5fa;
-  --color-navy-100: #e1eaf4;
-  --color-navy-200: #c3d3e6;
-  --color-navy-300: #94aecb;
-  --color-navy-400: #5e80a6;
-  --color-navy-500: #35597f;
-  --color-navy-600: #1d4067;
-  --color-navy-700: #0f2f52;
-  --color-navy-800: #082546;
-  --color-navy-900: #001f3d;
-  --color-navy-950: #001327;
+/* Court green & ball yellow */
+:root[data-theme="court"] {
+  --color-ink: #0d2b22;
+  --color-ink-2: #1a3d31;
+  --color-ink-alt: #3f7a5f;
+  --color-accent: #ffd23f;
+  --color-accent-hover: #f5c518;
+  --color-accent-soft: #fff7d6;
+  --color-accent-deep: #b8860b;
+  --color-muted: #57655d;
+  --color-line: #dde3da;
+  --color-field: #b9c2b6;
+  --color-tint: #e8ece5;
+  --color-surface: #f4f6f2;
+  --color-page: #f4f6f1;
+}
 
-  --color-ball-50: #f5ffdb;
-  --color-ball-100: #edffa8;
-  --color-ball-200: #dfff6b;
-  --color-ball-300: #cfff33;
-  --color-ball-400: #b6ff00;
-  --color-ball-500: #9be000;
-  --color-ball-600: #74aa00;
-  --color-ball-700: #547c00;
+/* Harbour teal & coral */
+:root[data-theme="harbour"] {
+  --color-ink: #0b2a3a;
+  --color-ink-2: #16394b;
+  --color-ink-alt: #3f7086;
+  --color-accent: #ff7a59;
+  --color-accent-hover: #ff6640;
+  --color-accent-soft: #fff0eb;
+  --color-accent-deep: #d9482b;
+  --color-muted: #566873;
+  --color-line: #d9e2e7;
+  --color-field: #b7c4cb;
+  --color-tint: #e6ecef;
+  --color-surface: #f3f6f7;
+  --color-page: #f4f7f9;
+}
 
-  --color-court: #f4f7fb;
+/* Charcoal & mint */
+:root[data-theme="mint"] {
+  --color-ink: #17191d;
+  --color-ink-2: #26292f;
+  --color-ink-alt: #4b5563;
+  --color-accent: #3ee6b8;
+  --color-accent-hover: #2fd6a8;
+  --color-accent-soft: #e3fbf3;
+  --color-accent-deep: #0f9f78;
+  --color-muted: #5c636d;
+  --color-line: #e0e3e7;
+  --color-field: #c0c5cc;
+  --color-tint: #e9ebee;
+  --color-surface: #f4f5f6;
+  --color-page: #f5f6f7;
 }
 
 /* Same system font stack as the HKPPT site: crisp Chinese (PingFang / JhengHei) next to English. */
@@ -94,7 +124,7 @@
   }
 
   ::selection {
-    background: var(--color-lime);
+    background: var(--color-accent);
     color: var(--color-ink);
   }
 
@@ -104,7 +134,7 @@
   }
 
   .on-dark :focus-visible {
-    outline-color: var(--color-lime);
+    outline-color: var(--color-accent);
   }
 }
 

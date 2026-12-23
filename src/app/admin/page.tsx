@@ -34,7 +34,7 @@ function claimOf(v: Venue) {
 }
 
 const smallBtn = "inline-flex min-h-9 items-center rounded-md border border-field bg-white px-3 text-[13px] font-semibold text-ink hover:border-ink hover:bg-surface";
-const greenBtn = "inline-flex min-h-9 items-center rounded-md bg-lime px-3 text-[13px] font-semibold text-ink hover:bg-lime-hover";
+const greenBtn = "inline-flex min-h-9 items-center rounded-md bg-accent px-3 text-[13px] font-semibold text-ink hover:bg-accent-hover";
 
 function StatusButton({ id, status, label, className }: { id: string; status: string; label: string; className: string }) {
   return (

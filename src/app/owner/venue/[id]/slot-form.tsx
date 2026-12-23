@@ -23,7 +23,7 @@ function endTime(start: string, minutes: number) {
 }
 
 const chip = (active: boolean) =>
-  `min-h-11 rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${active ? "border-ink bg-lime-soft text-ink" : "border-field bg-white hover:border-ink"}`;
+  `min-h-11 rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${active ? "border-ink bg-accent-soft text-ink" : "border-field bg-white hover:border-ink"}`;
 
 export function SlotForm({
   venueId,
@@ -172,7 +172,7 @@ export function SlotForm({
       </div>
 
       {discounted !== null && normal && (
-        <div className="flex items-center justify-between rounded-md border border-ink/20 bg-lime-soft px-3.5 py-3">
+        <div className="flex items-center justify-between rounded-md border border-ink/20 bg-accent-soft px-3.5 py-3">
           <span className="text-sm font-semibold">Players pay</span>
           <span>
             <span className="text-xl font-bold">HK${discounted}</span>{" "}

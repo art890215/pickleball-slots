@@ -35,8 +35,9 @@ export function initials(name: string): string {
 
 // A soft, stable background colour per venue for the initials badge.
 export function badgeColor(name: string): string {
-  // Navy and cool blue-greys that sit well next to the HKPPT brand colours.
-  const colors = ["#001f3d", "#0f2f52", "#1d4067", "#14506b", "#254a5c", "#2f3f70", "#173b59", "#35597f"];
+  // Shades between the theme's two dark colours, so badges follow the site theme
+  // and stay dark enough for white initials.
+  const colors = [100, 86, 72, 58, 44, 30, 16, 0].map((p) => `color-mix(in oklab, var(--color-ink) ${p}%, var(--color-ink-alt))`);
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return colors[h % colors.length];

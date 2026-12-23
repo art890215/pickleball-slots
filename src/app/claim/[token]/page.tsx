@@ -80,7 +80,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ token: s
         <div className="space-y-2">
           <Link
             href={`/owner/signup?next=${encodeURIComponent(next)}`}
-            className="flex min-h-12 w-full items-center justify-center rounded-md bg-lime px-4 text-[15px] font-semibold text-ink hover:bg-lime-hover"
+            className="flex min-h-12 w-full items-center justify-center rounded-md bg-accent px-4 text-[15px] font-semibold text-ink hover:bg-accent-hover"
           >
             Create an account to claim
           </Link>

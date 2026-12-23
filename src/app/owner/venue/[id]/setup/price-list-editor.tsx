@@ -13,7 +13,8 @@ const PRESETS: { label: string; days: number[] }[] = [
   { label: "Every day", days: [0, 1, 2, 3, 4, 5, 6] },
 ];
 // Colours for different price levels in the weekly preview.
-const TIER_COLORS = ["#bbf7d0", "#86efac", "#4ade80", "#22c55e", "#16a34a", "#15803d"];
+// Light to dark shades of the theme colour, so the chart follows the site theme.
+const TIER_COLORS = [25, 40, 55, 70, 85, 100].map((p) => `color-mix(in oklab, var(--color-accent-deep) ${p}%, white)`);
 
 type Row = PriceRule & { key: number };
 

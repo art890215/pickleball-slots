@@ -32,7 +32,7 @@ export function PaymentButtons({ venueId, bookingId, code, reported }: { venueId
         <button
           form={`ok-${bookingId}`}
           disabled={okPending || noPending || !blocked}
-          className="min-h-11 w-full rounded-md bg-lime px-2 text-sm font-semibold text-ink hover:bg-lime-hover disabled:bg-surface disabled:text-muted"
+          className="min-h-11 w-full rounded-md bg-accent px-2 text-sm font-semibold text-ink hover:bg-accent-hover disabled:bg-surface disabled:text-muted"
         >
           {okPending ? "…" : "Payment received"}
         </button>

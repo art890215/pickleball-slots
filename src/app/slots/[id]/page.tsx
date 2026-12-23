@@ -90,8 +90,8 @@ export default async function SlotPage({ params }: { params: Promise<{ id: strin
             {/* Time and price */}
             <section className="overflow-hidden rounded-xl bg-ink text-white">
               <div className="relative px-5 pt-6 pb-5 sm:px-8 sm:pt-8">
-                <div aria-hidden className="pointer-events-none absolute -right-14 -bottom-24 hidden h-64 w-64 rounded-full border border-lime/25 sm:block" />
-                <p className="text-[15px] text-[#a3aab1]">
+                <div aria-hidden className="pointer-events-none absolute -right-14 -bottom-24 hidden h-64 w-64 rounded-full border border-accent/25 sm:block" />
+                <p className="text-[15px] text-white/60">
                   {day} · {slot.court_name}
                 </p>
                 <h1 className="mt-1.5 text-[44px] leading-none font-extrabold tracking-[-0.02em] text-white tabular-nums sm:text-[60px]">
@@ -104,11 +104,11 @@ export default async function SlotPage({ params }: { params: Promise<{ id: strin
               <div className="flex flex-wrap items-end justify-between gap-3 border-t border-white/20 px-5 py-4 sm:px-8">
                 <div>
                   <p className="text-sm text-white/60">You pay the venue</p>
-                  <p className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-lime">HK${price}</p>
+                  <p className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-accent">HK${price}</p>
                 </div>
                 <p className="text-right text-sm text-white/72">
                   Usually <span className="line-through">HK${normal}</span>
-                  <span className="ml-2 inline-block rounded bg-lime px-2 py-0.5 text-sm font-bold text-ink">{rate}% off</span>
+                  <span className="ml-2 inline-block rounded bg-accent px-2 py-0.5 text-sm font-bold text-ink">{rate}% off</span>
                   <span className="mt-1 block text-white/60">You save HK${normal - price}</span>
                 </p>
               </div>

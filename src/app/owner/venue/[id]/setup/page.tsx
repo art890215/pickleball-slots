@@ -17,7 +17,7 @@ function Step({ n, title, done, children, open }: { n: number; title: string; do
       <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 py-4">
         <span
           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-            done ? "border border-ink bg-lime text-ink" : "border-2 border-field text-muted"
+            done ? "border border-ink bg-accent text-ink" : "border-2 border-field text-muted"
           }`}
         >
           {done ? "✓" : n}
@@ -71,7 +71,7 @@ export default async function SetupPage({
         <PageHeading eyebrow="Venue setup" title={venue.name} />
       </div>
 
-      <div className="rounded-md border border-l-[3px] border-line border-l-ink bg-lime-soft p-3 text-sm text-ink">
+      <div className="rounded-md border border-l-[3px] border-line border-l-ink bg-accent-soft p-3 text-sm text-ink">
         {claimed && <strong className="mb-1 block">🎉 {venue.name} is now yours. Welcome!</strong>}
         {allDone
           ? "All set! You can change these any time."
@@ -99,7 +99,7 @@ export default async function SetupPage({
       <Link
         href={`/owner/venue/${id}`}
         className={`flex min-h-12 items-center justify-center rounded-md px-4 text-[15px] font-semibold ${
-          allDone ? "bg-lime text-ink hover:bg-lime-hover" : "border border-field bg-white text-muted"
+          allDone ? "bg-accent text-ink hover:bg-accent-hover" : "border border-field bg-white text-muted"
         }`}
       >
         {allDone ? "Post slots →" : "Skip for now → Manage slots"}

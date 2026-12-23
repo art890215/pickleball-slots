@@ -24,15 +24,15 @@ export function Field({
 export const inputClass =
   "block h-12 w-full rounded-md border border-field bg-white px-3.5 text-base text-ink outline-none transition-colors placeholder:text-muted hover:border-ink focus:border-2 focus:border-ink focus:px-[13px] disabled:bg-surface";
 
-// Primary action: lime with ink text, like HKPPT's contained buttons.
+// Primary action: theme accent with dark text.
 export const buttonClass =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-lime px-[18px] text-[15px] font-semibold text-ink transition-colors hover:bg-lime-hover disabled:cursor-not-allowed disabled:border disabled:border-line disabled:bg-surface disabled:text-muted";
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-[18px] text-[15px] font-semibold text-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:border disabled:border-line disabled:bg-surface disabled:text-muted";
 
 // Secondary action: outlined.
 export const secondaryButtonClass =
   "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-field bg-white px-[18px] text-[15px] font-semibold text-ink transition-colors hover:border-ink hover:bg-surface disabled:opacity-50";
 
-// Dark action, for use on light cards when lime would compete with a price tag.
+// Dark action, for use on light cards when the accent would compete with a price tag.
 export const darkButtonClass =
   "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-ink px-[18px] text-[15px] font-semibold text-white transition-colors hover:bg-ink-2 disabled:opacity-50";
 
@@ -45,7 +45,7 @@ export const cardClass = "rounded-[10px] border border-ink/8 bg-white";
 function Alert({ tone, children, role }: { tone: "info" | "success" | "warning" | "error"; children: React.ReactNode; role?: string }) {
   const tones = {
     info: "border-line border-l-ink bg-surface text-ink",
-    success: "border-line border-l-ink bg-lime-soft text-ink",
+    success: "border-line border-l-ink bg-accent-soft text-ink",
     warning: "border-warn-line border-l-warn-line bg-warn-soft text-warn",
     error: "border-line border-l-danger bg-white text-danger",
   };
@@ -128,11 +128,11 @@ export function SectionCard({
 
 const TAG_TONES = {
   default: "border-line bg-white text-muted",
-  success: "border-line bg-lime-soft text-ink",
+  success: "border-line bg-accent-soft text-ink",
   warning: "border-warn-line bg-warn-soft text-warn",
   danger: "border-line bg-surface text-danger",
   info: "border-line bg-surface text-ink",
-  dark: "border-ink bg-ink text-lime",
+  dark: "border-ink bg-ink text-accent",
 };
 export type TagTone = keyof typeof TAG_TONES;
 

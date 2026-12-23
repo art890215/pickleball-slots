@@ -63,7 +63,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           {/* Summary */}
           <section className="overflow-hidden rounded-xl bg-ink text-white">
             <div className="relative px-5 pt-5 pb-5 sm:px-7 sm:pt-7">
-              <div aria-hidden className="pointer-events-none absolute -right-14 -bottom-24 hidden h-60 w-60 rounded-full border border-lime/25 sm:block" />
+              <div aria-hidden className="pointer-events-none absolute -right-14 -bottom-24 hidden h-60 w-60 rounded-full border border-accent/25 sm:block" />
               <Tag tone={h.tone}>{h.tag}</Tag>
               <h1 className="mt-3 text-[28px] leading-tight font-bold tracking-[-0.03em] text-white sm:text-[34px]">{h.title}</h1>
               <p className="mt-1 text-white/72">{h.note}</p>
@@ -77,7 +77,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               ].map(([k, v]) => (
                 <div key={k} className="bg-ink px-5 py-3 sm:px-7">
                   <dt className="text-white/60">{k}</dt>
-                  <dd className={`mt-0.5 font-semibold ${k === "Booking code" ? "font-mono tracking-wider text-lime" : "text-white"}`}>{v}</dd>
+                  <dd className={`mt-0.5 font-semibold ${k === "Booking code" ? "font-mono tracking-wider text-accent" : "text-white"}`}>{v}</dd>
                 </div>
               ))}
             </dl>
@@ -111,7 +111,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           )}
 
           {b.status === "confirmed" && (
-            <section className="rounded-xl border-2 border-ink bg-lime-soft p-6 text-center">
+            <section className="rounded-xl border-2 border-ink bg-accent-soft p-6 text-center">
               <p className="text-sm font-medium">Show this code at the venue</p>
               <p className="my-2 font-mono text-[44px] leading-none font-bold tracking-[0.18em]">{b.booking_code}</p>
               <p className="text-sm text-muted">Paid HK${price}. Non-refundable; if the venue cancels, they refund in full.</p>

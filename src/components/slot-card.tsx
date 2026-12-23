@@ -30,7 +30,7 @@ export function SlotCard({ s, showDay }: { s: Slot; showDay?: string }) {
           <p className="text-lg leading-none font-bold tracking-[-0.02em]">HK${Number(s.discounted_price)}</p>
           <p className="mt-1.5 flex items-center justify-end gap-1.5 text-xs">
             <span className="text-muted line-through">${Number(s.normal_price)}</span>
-            <span className="rounded bg-lime px-1.5 py-px font-bold text-ink">−{rate}%</span>
+            <span className="rounded bg-accent px-1.5 py-px font-bold text-ink">−{rate}%</span>
           </p>
         </div>
       </div>

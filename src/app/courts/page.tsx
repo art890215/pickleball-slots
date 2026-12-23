@@ -134,7 +134,7 @@ export default async function CourtsPage({ searchParams }: { searchParams: Promi
                   {v.is_claimed && (
                     <Link
                       href={`/slots?venue=${encodeURIComponent(v.name)}`}
-                      className="inline-flex min-h-9 items-center rounded-md bg-lime px-3 text-[13px] font-semibold text-ink hover:bg-lime-hover"
+                      className="inline-flex min-h-9 items-center rounded-md bg-accent px-3 text-[13px] font-semibold text-ink hover:bg-accent-hover"
                     >
                       See discounted slots
                     </Link>

@@ -36,7 +36,7 @@ export function CourtsSetup({ venueId, courts }: { venueId: string; courts: { id
           <span className="w-10 text-center text-2xl font-semibold tabular-nums">{count}</span>
           <button type="button" onClick={() => setCount((c) => Math.min(30, c + 1))} className="h-11 w-11 rounded-lg border border-field bg-white text-xl" aria-label="More courts">+</button>
           {changed && (
-            <button disabled={pending} className="ml-auto min-h-11 rounded-md bg-lime px-4 text-sm font-semibold text-ink hover:bg-lime-hover">
+            <button disabled={pending} className="ml-auto min-h-11 rounded-md bg-accent px-4 text-sm font-semibold text-ink hover:bg-accent-hover">
               {pending ? "Saving…" : "Save"}
             </button>
           )}

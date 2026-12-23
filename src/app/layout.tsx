@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { logOut } from "@/app/owner/actions";
 import { AccountMenu, DesktopNav, MobileDock } from "@/components/site-nav";
+import { SITE_THEME } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -43,15 +44,15 @@ async function currentUser() {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const user = await currentUser();
   return (
-    <html lang="en">
+    <html lang="en" data-theme={SITE_THEME}>
       <body className="flex min-h-screen flex-col font-sans antialiased">
-        <a href="#content" className="sr-only z-50 rounded-md bg-lime px-3 py-2 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+        <a href="#content" className="sr-only z-50 rounded-md bg-accent px-3 py-2 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
           Skip to content
         </a>
         <header className="sticky top-0 z-40 border-b border-ink/9 bg-white">
           <div className="mx-auto flex min-h-16 w-full max-w-[1344px] items-center gap-7 px-4 sm:px-6 lg:min-h-[76px] lg:px-8">
             <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Pickleball Slots HK, home">
-              <span aria-hidden className="h-3 w-3 rounded-full bg-lime ring-[3px] ring-ink" />
+              <span aria-hidden className="h-3 w-3 rounded-full bg-accent ring-[3px] ring-ink" />
               <span className="leading-tight">
                 <span className="block text-[15px] font-bold tracking-[-0.02em] text-ink">Pickleball Slots HK</span>
                 <span className="block text-[11px] font-medium text-muted">by HKPPT</span>

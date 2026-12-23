@@ -118,7 +118,7 @@ export function SlotFilters({ regions, times, venues, current }: Props) {
         <span className="grid min-w-0 flex-1 gap-0.5">
           <strong className="flex items-center gap-2 text-sm leading-tight font-bold">
             Filters
-            {count > 0 && <em className="grid h-5 min-w-5 place-items-center rounded-full bg-lime px-1 text-xs not-italic">{count}</em>}
+            {count > 0 && <em className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs not-italic">{count}</em>}
           </strong>
           <small className="truncate text-xs font-medium text-muted">{summary}</small>
         </span>
@@ -183,7 +183,7 @@ export function SlotFilters({ regions, times, venues, current }: Props) {
                 setOpen(false);
                 go(draft);
               }}
-              className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-md bg-lime text-[15px] font-semibold text-ink hover:bg-lime-hover"
+              className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-md bg-accent text-[15px] font-semibold text-ink hover:bg-accent-hover"
             >
               Show slots
             </button>
@@ -201,7 +201,7 @@ function Choice({ selected, onClick, children }: { selected: boolean; onClick: (
       aria-pressed={selected}
       onClick={onClick}
       className={`min-h-11 rounded-md border px-3.5 py-2 text-left text-sm font-semibold transition-colors ${
-        selected ? "border-ink bg-lime-soft text-ink" : "border-field bg-white text-ink hover:border-ink"
+        selected ? "border-ink bg-accent-soft text-ink" : "border-field bg-white text-ink hover:border-ink"
       }`}
     >
       {children}

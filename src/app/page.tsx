@@ -36,10 +36,10 @@ export default async function Home() {
       {/* Photo hero with a quick search, like the HKPPT home page */}
       <section className="relative isolate overflow-hidden">
         <Image src="/brand/court-hero.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover object-[center_60%]" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(0,19,39,.82)_0%,rgba(0,19,39,.6)_52%,rgba(0,19,39,.3)_100%)]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--color-ink)_84%,transparent)_0%,color-mix(in_oklab,var(--color-ink)_62%,transparent)_52%,color-mix(in_oklab,var(--color-ink)_30%,transparent)_100%)]" />
         <div className="mx-auto grid max-w-[1344px] items-center gap-8 px-[18px] py-11 lg:grid-cols-[minmax(0,1.15fr)_minmax(380px,.85fr)] lg:gap-[6vw] lg:px-[clamp(24px,7vw,120px)] lg:py-20">
           <div className="max-w-[720px] text-white">
-            <span className="inline-flex h-[26px] items-center rounded-full border border-lime/55 bg-lime/10 px-3 text-[11px] font-bold tracking-[0.11em] text-lime uppercase">
+            <span className="inline-flex h-[26px] items-center rounded-full border border-accent/55 bg-accent/10 px-3 text-[11px] font-bold tracking-[0.11em] text-accent uppercase">
               Hong Kong pickleball
             </span>
             <h1 className="mt-4 mb-5 text-[44px] leading-[1.05] font-bold tracking-[-0.04em] text-white md:text-[clamp(48px,5vw,72px)]">
@@ -47,14 +47,14 @@ export default async function Home() {
               <br />
               Pay less.
             </h1>
-            <p className="max-w-[560px] text-[17px] leading-relaxed text-[#ced2d5] md:text-[19px]">
+            <p className="max-w-[560px] text-[17px] leading-relaxed text-white/80 md:text-[19px]">
               Book spare court time at private pickleball venues across Hong Kong, 20–40% off. Pay the venue directly by FPS or PayMe.
             </p>
-            <p className="mt-7 flex flex-wrap items-center gap-2.5 text-sm text-[#ced2d5]">
-              <span aria-hidden className={`h-2 w-2 rounded-full ${slots.length ? "bg-lime" : "bg-[#ced2d5]"}`} />
+            <p className="mt-7 flex flex-wrap items-center gap-2.5 text-sm text-white/80">
+              <span aria-hidden className={`h-2 w-2 rounded-full ${slots.length ? "bg-accent" : "bg-white/60"}`} />
               {slots.length ? (
                 <span>
-                  <b className="font-bold text-lime">{slots.length} slots</b> open in the next 14 days{best ? `, up to ${best}% off` : ""}
+                  <b className="font-bold text-accent">{slots.length} slots</b> open in the next 14 days{best ? `, up to ${best}% off` : ""}
                 </span>
               ) : (
                 "New slots are posted every day"
@@ -109,7 +109,7 @@ export default async function Home() {
                 </label>
               </div>
             </div>
-            <button className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-lime px-4 text-[15px] font-semibold text-ink transition-colors hover:bg-lime-hover">
+            <button className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 text-[15px] font-semibold text-ink transition-colors hover:bg-accent-hover">
               Search slots
               <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M5 12h14M13 6l6 6-6 6" />
@@ -129,8 +129,8 @@ export default async function Home() {
       <section aria-label="How it works" className="border-b border-line bg-white">
         <ol className="mx-auto grid max-w-[1240px] px-2 py-4 md:grid-cols-3">
           {STEPS.map(([n, title, text]) => (
-            <li key={n} className="flex items-center gap-4 px-4 py-3 md:border-r md:border-[#e0e3e5] md:px-7 md:last:border-r-0">
-              <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full border border-ink bg-lime text-xs font-bold">{n}</span>
+            <li key={n} className="flex items-center gap-4 px-4 py-3 md:border-r md:border-line md:px-7 md:last:border-r-0">
+              <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full border border-ink bg-accent text-xs font-bold">{n}</span>
               <span>
                 <span className="block text-[15px] font-bold">{title}</span>
                 <span className="block text-[13px] text-muted">{text}</span>
@@ -167,14 +167,14 @@ export default async function Home() {
         {/* For venue owners */}
         <section className="mt-12 grid items-center gap-6 overflow-hidden rounded-xl bg-ink p-6 text-white sm:mt-16 sm:p-10 md:grid-cols-[1fr_auto]">
           <div>
-            <p className="text-[11px] font-bold tracking-[0.11em] text-lime uppercase">For venue owners</p>
+            <p className="text-[11px] font-bold tracking-[0.11em] text-accent uppercase">For venue owners</p>
             <h2 className="mt-2 text-[26px] leading-tight font-bold tracking-[-0.03em] text-white sm:text-[32px]">Fill your empty court time</h2>
             <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-white/72">
               Post a spare slot in seconds from your phone. Players pay you directly by FPS or PayMe, with no fees at launch.
             </p>
           </div>
           <div className="flex flex-col gap-2.5 sm:flex-row md:flex-col">
-            <Link href="/owner/signup" className="inline-flex min-h-12 items-center justify-center rounded-md bg-lime px-5 text-[15px] font-semibold text-ink hover:bg-lime-hover">
+            <Link href="/owner/signup" className="inline-flex min-h-12 items-center justify-center rounded-md bg-accent px-5 text-[15px] font-semibold text-ink hover:bg-accent-hover">
               List your venue
             </Link>
             <Link href="/owner/login" className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/35 px-5 text-[15px] font-semibold text-white hover:border-white">

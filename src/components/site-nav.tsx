@@ -30,7 +30,7 @@ export function DesktopNav() {
             href={t.href}
             aria-current={active ? "page" : undefined}
             className={`flex min-h-10 items-center rounded-[9px] px-[13px] text-sm whitespace-nowrap transition-colors ${
-              active ? "bg-lime-soft font-semibold text-ink" : "font-medium text-muted hover:bg-surface hover:text-ink"
+              active ? "bg-accent-soft font-semibold text-ink" : "font-medium text-muted hover:bg-surface hover:text-ink"
             }`}
           >
             {t.label}
@@ -56,7 +56,7 @@ export function MobileDock() {
             href={t.href}
             aria-current={active ? "page" : undefined}
             className={`flex min-h-14 flex-col items-center justify-center gap-[5px] rounded-[10px] px-0.5 py-[7px] transition-colors ${
-              active ? "bg-lime-soft text-ink" : "text-[#6d7783] hover:bg-surface hover:text-ink"
+              active ? "bg-accent-soft text-ink" : "text-muted hover:bg-surface hover:text-ink"
             }`}
           >
             <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -105,7 +105,7 @@ export function AccountMenu({ name, email, logOut }: { name: string; email: stri
         onClick={() => setOpen((o) => !o)}
         className={`flex items-center gap-2 rounded-full py-[5px] pr-2 pl-[5px] text-ink transition-colors hover:bg-surface ${open ? "bg-surface" : ""}`}
       >
-        <span className="grid h-[34px] w-[34px] place-items-center rounded-full bg-ink text-xs font-semibold text-lime">{initials}</span>
+        <span className="grid h-[34px] w-[34px] place-items-center rounded-full bg-ink text-xs font-semibold text-accent">{initials}</span>
         <span className="hidden max-w-[130px] truncate text-[13px] lg:inline">{name || email}</span>
         <svg viewBox="0 0 24 24" className="hidden h-4 w-4 lg:block" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
           <path d="m7 10 5 5 5-5" />
